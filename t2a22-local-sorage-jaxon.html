@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>t2a22-local-storage-fred.html</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #e8f7ff;
+            padding: 20px;
+        }
+
+        #myTaskList {
+            width: 500px;
+            max-width: 100%;
+            padding: 0;
+        }
+
+        #myTaskList li {
+            background-color: white;
+            padding: 12px;
+            margin: 8px 0;
+            list-style: none;
+            border: 1px solid #aaa;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .myCompleted {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        button {
+            padding: 6px 10px;
+            cursor: pointer;
+        }
+
+        #myText1 {
+            padding: 8px;
+            width: 300px;
+            max-width: 90%;
+        }
+    </style>
+</head>
+
+<body onload="myLoadTasks()">
+
+    <h2>t2a22-local-storage-fred.html</h2>
+    <h3>My To-Do List</h3>
+
+    <input
+        id="myText1"
+        type="text"
+        placeholder="Write a task here"
+        onkeydown="if(event.key === 'Enter') myAddTask()"
+    >
+
+    <button onclick="myAddTask()">Add Task</button>
+
+    <button onclick="myClearTasks()">Clear All</button>
+
+    <p id="myMessage">Your tasks will be saved automatically.</p>
+
+    <ul id="myTaskList"></ul>
+
+    <script>
+        let myTasks = [];
+
+        // Load saved tasks when the page opens
+        function myLoadTasks() {
+            let myStoredTasks = localStorage.getItem('myStoredTasks');
+
+            if (myStoredTasks !== null) {
+                try {
+                    myTasks = JSON.parse(myStoredTasks);
+
+                    if (!Array.isArray(myTasks)) {
+                        myTasks = [];
+                    }
+                } catch (myError) {
+                    myTasks = [];
+                }
+            }
+
+            myShowTasks();
+        }
+
+        // Add a new task
+        function myAddTask() {
+            let myTaskText = document.getElementById('myText1').value.trim();
+
+            if (myTaskText === '') {
+                alert('Please enter a task first!');
+                return;
+            }
+
+            myTasks.push({
+                text: myTaskText,
+                completed: false
+            });
+
+            document.getElementById('myText1').value = '';
+
+            mySaveTasks();
+            myShowTasks();
+        }
+
+        // Save tasks to local storage
+        function mySaveTasks() {
+            localStorage.setItem('myStoredTasks', JSON.stringify(myTasks));
+
+            document.getElementById('myMessage').innerHTML =
+                'Your tasks have been saved!';
+        }
+
+        // Display all tasks
+        function myShowTasks() {
+            let myList = document.getElementById('myTaskList');
+
+            myList.innerHTML = '';
+
+            for (let myLoop = 0; myLoop < myTasks.length; myLoop++) {
+                let myItem = document.createElement('li');
+
+                let myText = document.createElement('span');
+                myText.textContent = myTasks[myLoop].text;
+
+                if (myTasks[myLoop].completed) {
+                    myText.className = 'myCompleted';
+                }
+
+                // Complete button
+                let myCompleteButton = document.createElement('button');
+                myCompleteButton.textContent =
+                    myTasks[myLoop].completed ? 'Undo' : 'Complete';
+
+                myCompleteButton.onclick = function() {
+                    myTasks[myLoop].completed = !myTasks[myLoop].completed;
+                    mySaveTasks();
+                    myShowTasks();
+                };
+
+                // Delete button
+                let myDeleteButton = document.createElement('button');
+                myDeleteButton.textContent = 'Delete';
+
+                myDeleteButton.onclick = function() {
+                    myTasks.splice(myLoop, 1);
+                    mySaveTasks();
+                    myShowTasks();
+                };
+
+                myItem.appendChild(myText);
+                myItem.appendChild(myCompleteButton);
+                myItem.appendChild(myDeleteButton);
+
+                myList.appendChild(myItem);
+            }
+
+            if (myTasks.length === 0) {
+                myList.innerHTML = '<li>No tasks yet. Add one above!</li>';
+            }
+        }
+
+        // Delete every task
+        function myClearTasks() {
+            if (myTasks.length === 0) {
+                alert('There are no tasks to clear!');
+                return;
+            }
+
+            if (confirm('Are you sure you want to delete all tasks?')) {
+                myTasks = [];
+                mySaveTasks();
+                myShowTasks();
+            }
+        }
+    </script>
+
+</body>
+</html>
