@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>t2a24-maze-fred.html</title>
+
+<style>
+    body {
+        background-image: url('myBackground01.jpg');
+        background-repeat: repeat;
+        background-size: 80%;
+        font-family: Arial;
+        overflow: hidden;
+    }
+
+    h1 {
+        text-align: center;
+        color: red;
+        background-color: white;
+        padding: 10px;
+        border-radius: 10px;
+    }
+
+    input {
+        padding: 10px;
+        margin: 5px;
+        background-color: lightblue;
+        border: 2px solid blue;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    input:hover {
+        background-color: deepskyblue;
+    }
+
+    #myInfo {
+        background-color: white;
+        padding: 10px;
+        border-radius: 8px;
+        display: inline-block;
+        font-weight: bold;
+    }
+
+    #myMessage {
+        color: green;
+        font-size: 22px;
+        font-weight: bold;
+    }
+</style>
+</head>
+
+<body id="myBody">
+
+<h1>t2a24-maze-fred.html</h1>
+
+<div id="myInfo">
+    <span id="myTimer">Time: 0</span>
+    &nbsp;&nbsp;
+    <span id="myMoves">Moves: 0</span>
+</div>
+
+<p id="myMessage">Find the finish! Avoid the walls!</p>
+
+<script>
+
+// Global variables
+let myGlobalX = 0
+let myClock
+let myTimerClock
+let myTime = 0
+let myMoves = 0
+let myGameRunning = true
+let mySpeed = 10
+
+// Collision detection
+function myHitOther(my1,my2) {
+
+    let myObj1 = document.getElementById(my1)
+    let myObj2 = document.getElementById(my2)
+
+    let left1 = myObj1.offsetLeft
+    let right1 = left1 + myObj1.offsetWidth
+    let top1 = myObj1.offsetTop
+    let bottom1 = top1 + myObj1.offsetHeight
+
+    let left2 = myObj2.offsetLeft
+    let right2 = left2 + myObj2.offsetWidth
+    let top2 = myObj2.offsetTop
+    let bottom2 = top2 + myObj2.offsetHeight
+
+    return (
+        right1 > left2 &&
+        bottom1 > top2 &&
+        left1 < right2 &&
+        top1 < bottom2
+    )
+}
+
+// Check collisions
+function myCheckHit() {
+
+    if (!myGameRunning) return
+
+    // Wall 1
+    if (myHitOther('myImg01','myImg02')) {
+        myResetPosition()
+    }
+
+    // Wall 2
+    if (myHitOther('myImg01','myImg03')) {
+        myResetPosition()
+    }
+
+    // Finish line
+    if (myHitOther('myImg01','myImg04')) {
+        myWin()
+    }
+}
+
+// Reset player position after hitting wall
+function myResetPosition() {
+
+    document.getElementById('myImg01').style.left = '50px'
+    document.getElementById('myImg01').style.top = '190px'
+
+    document.getElementById('myMessage').innerHTML =
+        'Oops! You hit a wall. Try again!'
+
+}
+
+// Player movement
+function myMove(myDirection) {
+
+    if (!myGameRunning) return
+
+    let myPlayer = document.getElementById('myImg01')
+
+    let myOldLeft = myPlayer.offsetLeft
+    let myOldTop = myPlayer.offsetTop
+
+    let myNewLeft = myOldLeft
+    let myNewTop = myOldTop
+
+    if (myDirection == 'right') myNewLeft += mySpeed
+    if (myDirection == 'left') myNewLeft -= mySpeed
+    if (myDirection == 'up') myNewTop -= mySpeed
+    if (myDirection == 'down') myNewTop += mySpeed
+
+    // Keep player inside screen
+    myNewLeft = Math.max(0, Math.min(
+        window.innerWidth - myPlayer.offsetWidth,
+        myNewLeft
+    ))
+
+    myNewTop = Math.max(0, Math.min(
+        window.innerHeight - myPlayer.offsetHeight,
+        myNewTop
+    ))
+
+    myPlayer.style.left = myNewLeft + 'px'
+    myPlayer.style.top = myNewTop + 'px'
+
+    myMoves++
+
+    document.getElementById('myMoves').innerHTML =
+        'Moves: ' + myMoves
+
+    myCheckHit()
+}
+
+// Win game
+function myWin() {
+
+    myGameRunning = false
+
+    clearInterval(myTimerClock)
+    clearInterval(myClock)
+
+    document.getElementById('myMessage').innerHTML =
+        'YOU WIN! Congratulations!'
+
+    alert('You escaped the maze!')
+}
+
+// Timer
+function myStartTimer() {
+
+    clearInterval(myTimerClock)
+
+    myTimerClock = setInterval(function() {
+
+        if (myGameRunning) {
+
+            myTime++
+
+            document.getElementById('myTimer').innerHTML =
+                'Time: ' + myTime
+        }
+
+    }, 1000)
+}
+
+// Background movement
+function myBackgroundMove() {
+
+    clearInterval(myClock)
+
+    myClock = setInterval(function() {
+
+        myGlobalX -= 5
+
+        document.getElementById('myBody').style.backgroundPosition =
+            myGlobalX + 'px 0px'
+
+    }, 100)
+}
+
+// Stop background
+function myStopBackground() {
+    clearInterval(myClock)
+}
+
+// Restart game
+function myReset() {
+
+    myGameRunning = true
+    myTime = 0
+    myMoves = 0
+
+    document.getElementById('myImg01').style.left = '50px'
+    document.getElementById('myImg01').style.top = '190px'
+
+    document.getElementById('myTimer').innerHTML = 'Time: 0'
+    document.getElementById('myMoves').innerHTML = 'Moves: 0'
+
+    document.getElementById('myMessage').innerHTML =
+        'Find the finish! Avoid the walls!'
+
+    myStopBackground()
+    myStartTimer()
+}
+
+// Keyboard controls
+document.onkeydown = function(myEvent) {
+
+    if (myEvent.key.startsWith('Arrow')) {
+        myEvent.preventDefault()
+    }
+
+    if (myEvent.key == 'ArrowRight' || myEvent.key == 'd')
+        myMove('right')
+
+    if (myEvent.key == 'ArrowLeft' || myEvent.key == 'a')
+        myMove('left')
+
+    if (myEvent.key == 'ArrowUp' || myEvent.key == 'w')
+        myMove('up')
+
+    if (myEvent.key == 'ArrowDown' || myEvent.key == 's')
+        myMove('down')
+}
+
+// Start timer
+window.onload = function() {
+    myStartTimer()
+}
+
+</script>
+
+<!-- Player -->
+<img id="myImg01"
+src="myImgNew.jpg"
+style="position:absolute; width:100px; height:80px; left:50px; top:190px;">
+
+<!-- Maze walls -->
+<img id="myImg02"
+src="myImgNew.jpg"
+style="position:absolute; width:10px; height:200px; left:350px; top:90px;">
+
+<img id="myImg03"
+src="myImgNew.jpg"
+style="position:absolute; width:200px; height:10px; left:500px; top:400px;">
+
+<!-- Finish -->
+<img id="myImg04"
+src="myImgNew.jpg"
+style="position:absolute; width:100px; height:80px; left:800px; top:400px;">
+
+<br><br><br><br><br><br><br><br>
+
+<!-- Controls -->
+<div style="background-color:white; padding:10px; border-radius:10px; position:relative; z-index:5;">
+
+<h3>Maze Controls</h3>
+
+<input type="button"
+value="Background Left"
+onclick="myBackgroundMove()">
+
+<input type="button"
+value="Stop Background"
+onclick="myStopBackground()">
+
+<br>
+
+<input type="button"
+value="⬅ Left"
+onclick="myMove('left')">
+
+<input type="button"
+value="➡ Right"
+onclick="myMove('right')">
+
+<input type="button"
+value="⬆ Up"
+onclick="myMove('up')">
+
+<input type="button"
+value="⬇ Down"
+onclick="myMove('down')">
+
+<br>
+
+<input type="button"
+value="Restart Maze"
+onclick="myReset()">
+
+</div>
+
+</body>
+</html>
